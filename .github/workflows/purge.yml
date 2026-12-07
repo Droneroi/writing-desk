@@ -1,8 +1,24 @@
-name: purge-jsdelivr
-on: [push]
+name: publish
+on:
+  push:
+    branches: [test, main]
 jobs:
-  purge:
+  publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Purge jsDelivr cache for this branch
-        run: curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@${{ github.ref_name }}/app.js"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm with a channel tag
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          TAG=${{ github.ref_name }}
+          npm version "0.0.${{ github.run_number }}-${TAG}" --no-git-tag-version
+          npm publish --tag "$TAG" --access public
+      - name: Purge jsDelivr cache
+        run: |
+          sleep 20
+          curl -s "https://purge.jsdelivr.net/npm/writing-desk-r7k@${{ github.ref_name }}/app.js"

@@ -1,0 +1,7 @@
+{
+  "name": "writing-desk-r7k",
+  "version": "0.0.0",
+  "description": "Writing desk app code",
+  "files": ["app.js"],
+  "license": "UNLICENSED"
+}
