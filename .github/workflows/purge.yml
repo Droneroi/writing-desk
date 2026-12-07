@@ -1,7 +1,10 @@
 name: publish
 on:
   push:
-    branches: [test, main]
+    branches: [main]
+permissions:
+  id-token: write
+  contents: read
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -9,11 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org
+      - name: Use a recent npm (trusted publishing)
+        run: npm install -g npm@latest
       - name: Publish to npm with a channel tag
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           TAG=${{ github.ref_name }}
           npm version "0.0.${{ github.run_number }}-${TAG}" --no-git-tag-version
