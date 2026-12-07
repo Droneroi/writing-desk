@@ -1,0 +1,8 @@
+name: purge-jsdelivr
+on: [push]
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge jsDelivr cache for this branch
+        run: curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@${{ github.ref_name }}/app.js"
