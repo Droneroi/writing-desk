@@ -18,7 +18,13 @@ jobs:
           TAG=${{ github.ref_name }}
           npm version "0.0.${{ github.run_number }}-${TAG}" --no-git-tag-version
           npm publish --tag "$TAG" --access public
-      - name: Purge jsDelivr cache
+      - name: Wait for npm to release the version, then purge jsDelivr
         run: |
-          sleep 20
+          V="0.0.${{ github.run_number }}-${{ github.ref_name }}"
+          for i in $(seq 1 40); do
+            T=$(curl -s https://registry.npmjs.org/writing-desk-r7k | python3 -c "import sys,json;print(json.load(sys.stdin)['dist-tags'].get('${{ github.ref_name }}',''))")
+            [ "$T" = "$V" ] && break
+            sleep 15
+          done
+          echo "tag now: $T"
           curl -s "https://purge.jsdelivr.net/npm/writing-desk-r7k@${{ github.ref_name }}/app.js"
