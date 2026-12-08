@@ -20,6 +20,8 @@ jobs:
         run: |
           TAG=${{ github.ref_name }}
           npm version "0.0.${{ github.run_number }}-${TAG}" --no-git-tag-version
+          sed -i "s/__NPMVER__/0.0.${{ github.run_number }}-${TAG}/" app.js
+          if grep -q "__NPMVER__" app.js; then exit 1; fi
           npm publish --tag "$TAG" --access public
       - name: Wait for npm to release the version, then purge jsDelivr
         run: |

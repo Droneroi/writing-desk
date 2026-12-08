@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "description": "Writing desk app code",
   "files": [
-    "app.js"
+    "app.js",
+    "d"
   ],
   "license": "UNLICENSED",
   "repository": {
